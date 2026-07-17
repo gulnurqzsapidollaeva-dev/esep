@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Жылдам есепте — Ракета сынағы</title>
+<!-- EmailJS SDK: нәтижені мұғалімнің эмейліне жіберу үшін -->
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<style>
+  :root{
+    --ink:#eaf2ff;
+    --void-1:#050615;
+    --void-2:#0a0f2e;
+    --void-3:#141b45;
+    --gold:#ffb238;
+    --gold-deep:#e8871f;
+    --flame-1:#fff3c4;
+    --flame-2:#ff8a3d;
+    --flame-3:#ff4d4d;
+    --ok:#3ee08c;
+    --bad:#ff5470;
+    --panel: rgba(10, 15, 46, 0.72);
+    --panel-line: rgba(255, 178, 56, 0.25);
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{height:100%;}
+  body{
+    font-family:'Segoe UI', 'Trebuchet MS', Tahoma, sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(ellipse at 20% 0%, #1a2158 0%, transparent 55%),
+      radial-gradient(ellipse at 85% 15%, #2a1858 0%, transparent 50%),
+      linear-gradient(180deg, var(--void-1) 0%, var(--void-2) 45%, var(--void-3) 100%);
+    min-height:100vh;
+    overflow-x:hidden;
+    position:relative;
+  }
+
+  /* ---------- STARFIELD ---------- */
+  .stars{
+    position:fixed; inset:0; z-index:0; pointer-events:none;
+  }
+  .star{
+    position:absolute;
+    background:#fff;
+    border-radius:50%;
+    animation:twinkle linear infinite;
+  }
+  @keyframes twinkle{
+    0%,100%{opacity:.15; transform:scale(1);}
+    50%{opacity:1; transform:scale(1.4);}
+  }
+  .shooting{
+    position:absolute;
+    width:2px; height:2px;
+    background:#fff;
+    border-radius:50%;
+    box-shadow:0 0 6px 2px #fff;
+    animation:shoot 4.5s linear infinite;
+    opacity:0;
+  }
+  @keyframes shoot{
+    0%{opacity:0; transform:translate(0,0);}
+    2%{opacity:1;}
+    12%{opacity:0; transform:translate(-260px,260px);}
+    100%{opacity:0;}
+  }
+
+  /* ---------- LAYOUT ---------- */
+  .stage{
+    position:relative; z-index:1;
+    min-height:100vh;
+    display:flex; align-items:center; justify-content:center;
+    padding:20px;
+  }
+
+  /* ---------- LOGIN OVERLAY ---------- */
+  .login-card{
+    width:100%; max-width:440px;
+    background:var(--panel);
+    border:1px solid var(--panel-line);
+    border-radius:20px;
+    padding:36px 30px;
+    backdrop-filter:blur(10px);
+    box-shadow:0 20px 60px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,178,56,0.08) inset;
+    text-align:center;
+    animation:floatIn .6s ease;
+  }
+  @keyframes floatIn{
+    from{opacity:0; transform:translateY(24px);}
+    to{opacity:1; transform:translateY(0);}
+  }
+  .login-badge{
+    font-size:44px; margin-bottom:6px;
+    filter:drop-shadow(0 0 12px rgba(255,178,56,0.6));
+  }
+  .login-card h1{
+    font-size:26px;
+    letter-spacing:.5px;
+    background:linear-gradient(90deg, var(--gold), #ffe2a8);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    margin-bottom:6px;
+  }
+  .login-card p.sub{
+    color:#a9b4e6; font-size:14px; margin-bottom:26px;
+  }
+  .field{ text-align:left; margin-bottom:16px; }
+  .field label{
+    display:block; font-size:12px; text-transform:uppercase; letter-spacing:1px;
+    color:#8ea0e8; margin-bottom:6px; font-weight:600;
+  }
+  .field input{
+    width:100%;
+    background:rgba(255,255,255,0.05);
+    border:1px solid rgba(255,255,255,0.15);
+    border-radius:10px;
+    padding:12px 14px;
+    color:var(--ink);
+    font-size:16px;
+    outline:none;
+    transition:border-color .2s, box-shadow .2s;
+  }
+  .field input:focus{
+    border-color:var(--gold);
+    box-shadow:0 0 0 3px rgba(255,178,56,0.18);
+  }
+  .field input::placeholder{ color:#5c6799; }
+
+  .mode-select{
+    display:flex; flex-direction:column; gap:10px;
+  }
+  .mode-btn{
+    appearance:none; cursor:pointer;
+    background:rgba(255,255,255,0.04);
+    border:2px solid rgba(255,255,255,0.14);
+    color:var(--ink);
+    border-radius:12px;
+    padding:12px 14px;
+    font-size:15px; font-weight:600;
+    text-align:left;
+    transition:border-color .15s, background .15s, transform .1s;
+  }
+  .mode-btn:hover{ border-color:rgba(255,178,56,0.5); }
+  .mode-btn.active{
+    border-color:var(--gold);
+    background:rgba(255,178,56,0.12);
+    box-shadow:0 0 0 3px rgba(255,178,56,0.15);
+  }
+
+  .btn{
+    appearance:none; border:none; cursor:pointer;
+    font-weight:700; font-size:16px; letter-spacing:.3px;
+    border-radius:12px; padding:14px 20px;
+    color:#1a0f00;
+    background:linear-gradient(180deg, var(--gold) 0%, var(--gold-deep) 100%);
+    box-shadow:0 8px 20px rgba(232,135,31,0.35);
+    width:100%;
+    transition:transform .15s ease, box-shadow .15s ease, opacity .2s;
+    margin-top:6px;
+  }
+  .btn:hover:not(:disabled){ transform:translateY(-2px); box-shadow:0 12px 26px rgba(232,135,31,0.5); }
+  .btn:active:not(:disabled){ transform:translateY(0); }
+  .btn:disabled{ opacity:.4; cursor:not-allowed; box-shadow:none; }
+
+  .hint-err{ color:var(--bad); font-size:13px; min-height:18px; margin-top:10px; }
+
+  /* ---------- GAME SCREEN ---------- */
+  .game-wrap{
+    width:100%; max-width:980px;
+    display:none;
+  }
+  .game-wrap.active{ display:block; }
+
+  .hud{
+    display:flex; justify-content:space-between; align-items:center;
+    gap:12px; margin-bottom:14px; flex-wrap:wrap;
+  }
+  .hud-chip{
+    background:var(--panel);
+    border:1px solid var(--panel-line);
+    border-radius:14px;
+    padding:10px 18px;
+    display:flex; flex-direction:column; align-items:center;
+    min-width:110px;
+  }
+  .hud-chip .label{ font-size:11px; letter-spacing:1px; text-transform:uppercase; color:#8ea0e8; }
+  .hud-chip .value{ font-size:24px; font-weight:800; color:var(--gold); font-variant-numeric:tabular-nums; }
+  .hud-chip.time .value{ color:var(--ok); }
+  .hud-chip.time.warn .value{ color:var(--bad); animation:pulse .6s infinite; }
+  @keyframes pulse{ 0%,100%{opacity:1;} 50%{opacity:.4;} }
+
+  .launch-frame{
+    position:relative;
+    border:1px solid var(--panel-line);
+    border-radius:22px;
+    background:linear-gradient(180deg, rgba(10,14,45,0.55) 0%, rgba(5,6,25,0.75) 100%);
+    overflow:hidden;
+    height:340px;
+    box-shadow:0 20px 50px rgba(0,0,0,0.5) inset;
+  }
+  .goal-line{
+    position:absolute; top:14px; left:0; right:0;
+    height:2px;
+    background:repeating-linear-gradient(90deg, var(--gold) 0 12px, transparent 12px 22px);
+  }
+  .goal-label{
+    position:absolute; top:20px; right:16px;
+    font-size:11px; letter-spacing:1px; color:var(--gold);
+    text-transform:uppercase; font-weight:700;
+  }
+  .track{
+    position:absolute; left:50%; bottom:0; top:0;
+    width:4px;
+    background:rgba(255,255,255,0.06);
+    transform:translateX(-50%);
+  }
+  .rocket{
+    position:absolute; left:50%; bottom:6px;
+    transform:translate(-50%, 0);
+    width:54px; height:96px;
+    transition:bottom .5s cubic-bezier(.34,1.4,.64,1);
+    z-index:2;
+  }
+  .rocket-body{
+    position:relative; width:100%; height:100%;
+  }
+  .r-nose{
+    position:absolute; top:0; left:50%; transform:translateX(-50%);
+    width:0; height:0;
+    border-left:16px solid transparent;
+    border-right:16px solid transparent;
+    border-bottom:26px solid #ff5e5e;
+  }
+  .r-hull{
+    position:absolute; top:24px; left:50%; transform:translateX(-50%);
+    width:32px; height:44px;
+    background:linear-gradient(90deg, #f4f8ff 0%, #cfd9f5 45%, #aebbe8 100%);
+    border-radius:8px 8px 6px 6px;
+  }
+  .r-window{
+    position:absolute; top:34px; left:50%; transform:translateX(-50%);
+    width:14px; height:14px; border-radius:50%;
+    background:radial-gradient(circle at 35% 35%, #bfe9ff, #3b8fd6 70%);
+    border:2px solid #1a4a75;
+  }
+  .r-fin{
+    position:absolute; bottom:16px; width:0; height:0;
+  }
+  .r-fin.left{ left:2px; border-right:14px solid var(--gold-deep); border-top:20px solid transparent; border-bottom:8px solid transparent; }
+  .r-fin.right{ right:2px; border-left:14px solid var(--gold-deep); border-top:20px solid transparent; border-bottom:8px solid transparent; }
+  .r-flame{
+    position:absolute; bottom:-2px; left:50%; transform:translateX(-50%);
+    width:16px; height:22px;
+    background:linear-gradient(180deg, var(--flame-1), var(--flame-2) 55%, var(--flame-3));
+    border-radius:0 0 12px 12px;
+    filter:blur(0.3px);
+    animation:flicker .15s infinite alternate;
+    transform-origin:top center;
+  }
+  @keyframes flicker{
+    0%{ transform:translateX(-50%) scaleY(1) scaleX(1); opacity:1;}
+    100%{ transform:translateX(-50%) scaleY(1.25) scaleX(0.82); opacity:.85;}
+  }
+  .r-flame.boost{ height:34px; width:20px; }
+
+  /* ---------- PROBLEM PANEL ---------- */
+  .problem-panel{
+    margin-top:18px;
+    background:var(--panel);
+    border:1px solid var(--panel-line);
+    border-radius:20px;
+    padding:26px;
+    text-align:center;
+  }
+  .diff-tag{
+    display:inline-block;
+    font-size:11px; letter-spacing:1px; text-transform:uppercase;
+    color:#8ea0e8; background:rgba(255,255,255,0.05);
+    padding:4px 10px; border-radius:20px; margin-bottom:12px;
+    border:1px solid rgba(255,255,255,0.1);
+  }
+  .problem-box{
+    font-size:44px; font-weight:800;
+    color:var(--ink);
+    margin-bottom:18px;
+    font-variant-numeric:tabular-nums;
+    letter-spacing:1px;
+  }
+  .streak-row{ font-size:13px; color:#8ea0e8; margin-bottom:14px; min-height:16px; }
+  .streak-row .flame-txt{ color:var(--gold); font-weight:700; }
+  .answer-input{
+    width:220px; max-width:80%;
+    text-align:center;
+    font-size:30px; font-weight:700;
+    padding:14px;
+    border-radius:14px;
+    border:3px solid rgba(255,255,255,0.18);
+    background:rgba(255,255,255,0.04);
+    color:var(--ink);
+    outline:none;
+    transition:border-color .15s, box-shadow .15s;
+    -moz-appearance:textfield;
+  }
+  .answer-input::-webkit-outer-spin-button,
+  .answer-input::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
+  .answer-input:focus{ border-color:var(--gold); box-shadow:0 0 0 4px rgba(255,178,56,0.15); }
+  .answer-input.correct{ border-color:var(--ok); box-shadow:0 0 0 4px rgba(62,224,140,0.2); }
+  .answer-input.wrong{ border-color:var(--bad); box-shadow:0 0 0 4px rgba(255,84,112,0.2); animation:shake .35s; }
+  @keyframes shake{
+    0%,100%{transform:translateX(0);}
+    20%,60%{transform:translateX(-10px);}
+    40%,80%{transform:translateX(10px);}
+  }
+
+  /* ---------- RESULTS ---------- */
+  .results-card{
+    background:var(--panel);
+    border:1px solid var(--panel-line);
+    border-radius:22px;
+    padding:36px;
+    text-align:center;
+    animation:floatIn .5s ease;
+  }
+  .results-card h2{
+    font-size:26px;
+    background:linear-gradient(90deg, var(--gold), #ffe2a8);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    margin-bottom:6px;
+  }
+  .results-card .subline{ color:#a9b4e6; font-size:14px; margin-bottom:26px; }
+  .stat-grid{
+    display:grid; grid-template-columns:repeat(auto-fit, minmax(140px,1fr));
+    gap:14px; margin-bottom:26px;
+  }
+  .stat{
+    background:rgba(255,255,255,0.04);
+    border:1px solid rgba(255,255,255,0.08);
+    border-radius:14px;
+    padding:16px 10px;
+  }
+  .stat .num{ font-size:28px; font-weight:800; color:var(--gold); }
+  .stat .lbl{ font-size:12px; color:#8ea0e8; margin-top:4px; }
+  .sent-note{
+    font-size:12px; color:#5c6799; margin-top:8px;
+  }
+
+  @media (max-width:560px){
+    .problem-box{ font-size:34px; }
+    .hud-chip{ min-width:90px; padding:8px 12px; }
+    .launch-frame{ height:280px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+
+<div class="stage">
+
+  <!-- PHASE A: LOGIN -->
+  <div class="login-card" id="login-screen">
+    <div class="login-badge">🚀</div>
+    <h1>Жылдам есепте</h1>
+    <p class="sub" id="login-sub">Ракетаңды жұлдыздарға дейін жетелеу үшін көбейту мен бөлуді жылдам шеш!</p>
+
+    <div class="field">
+      <label for="student-name">Оқушының аты-жөні</label>
+      <input type="text" id="student-name" placeholder="Мысалы: Асан Асанов" autocomplete="off">
+    </div>
+    <div class="field">
+      <label for="student-class">Сыныбы</label>
+      <input type="text" id="student-class" placeholder="Мысалы: 3-А" autocomplete="off">
+    </div>
+
+    <div class="field">
+      <label>Амал түрі</label>
+      <div class="mode-select" id="mode-select">
+        <button type="button" class="mode-btn active" data-mode="muldiv" onclick="selectMode('muldiv')">
+          ✖️➗ Көбейту мен бөлу
+        </button>
+        <button type="button" class="mode-btn" data-mode="addsub" onclick="selectMode('addsub')">
+          ➕➖ Қосу мен азайту
+        </button>
+      </div>
+    </div>
+
+    <button class="btn" id="start-btn" disabled onclick="startGame()">Ойынды бастау 🚀</button>
+    <div class="hint-err" id="login-err"></div>
+  </div>
+
+  <!-- PHASE B: GAME -->
+  <div class="game-wrap" id="game-screen">
+    <div class="hud">
+      <div class="hud-chip">
+        <span class="label">Ұпай</span>
+        <span class="value" id="hud-score">0</span>
+      </div>
+      <div class="hud-chip">
+        <span class="label">Биіктік</span>
+        <span class="value" id="hud-height">0 м</span>
+      </div>
+      <div class="hud-chip time" id="hud-time-chip">
+        <span class="label">Уақыт</span>
+        <span class="value" id="hud-time">60</span>
+      </div>
+    </div>
+
+    <div class="launch-frame">
+      <div class="goal-line"></div>
+      <div class="goal-label">🏁 Мақсат</div>
+      <div class="track"></div>
+      <div class="rocket" id="rocket">
+        <div class="rocket-body">
+          <div class="r-nose"></div>
+          <div class="r-hull"></div>
+          <div class="r-window"></div>
+          <div class="r-fin left"></div>
+          <div class="r-fin right"></div>
+          <div class="r-flame" id="r-flame"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="problem-panel">
+      <div class="diff-tag" id="diff-tag">Деңгей: Оңай</div>
+      <div class="problem-box" id="problem-box">7 × 8 = ?</div>
+      <div class="streak-row" id="streak-row">&nbsp;</div>
+      <input type="number" class="answer-input" id="answer-input" placeholder="?" autocomplete="off" inputmode="numeric">
+    </div>
+  </div>
+
+  <!-- PHASE C: RESULTS -->
+  <div class="game-wrap" id="results-screen">
+    <div class="results-card">
+      <h2>Уақыт аяқталды! 🏁</h2>
+      <p class="subline" id="results-name-line">Нәтиже дайын</p>
+      <div class="stat-grid">
+        <div class="stat">
+          <div class="num" id="res-correct">0</div>
+          <div class="lbl">Дұрыс жауап</div>
+        </div>
+        <div class="stat">
+          <div class="num" id="res-total">0</div>
+          <div class="lbl">Барлық әрекет</div>
+        </div>
+        <div class="stat">
+          <div class="num" id="res-height">0 м</div>
+          <div class="lbl">Жеткен биіктік</div>
+        </div>
+        <div class="stat">
+          <div class="num" id="res-accuracy">0%</div>
+          <div class="lbl">Дәлдік</div>
+        </div>
+      </div>
+      <button class="btn" onclick="resetGame()">Қайта ойнау 🔁</button>
+      <div class="sent-note" id="sent-note">Нәтиже мұғалімге жіберілуде...</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* ================= STARFIELD ================= */
+(function buildStars(){
+  const starsEl = document.getElementById('stars');
+  const count = 120;
+  for(let i=0;i<count;i++){
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = Math.random()*2.2 + 0.6;
+    s.style.width = size+'px';
+    s.style.height = size+'px';
+    s.style.left = Math.random()*100 + 'vw';
+    s.style.top = Math.random()*100 + 'vh';
+    s.style.animationDuration = (Math.random()*3 + 1.5) + 's';
+    s.style.animationDelay = (Math.random()*3) + 's';
+    starsEl.appendChild(s);
+  }
+  for(let i=0;i<3;i++){
+    const sh = document.createElement('div');
+    sh.className = 'shooting';
+    sh.style.left = (30 + Math.random()*50) + 'vw';
+    sh.style.top = (Math.random()*30) + 'vh';
+    sh.style.animationDelay = (Math.random()*6) + 's';
+    starsEl.appendChild(sh);
+  }
+})();
+
+/* ================= EMAILJS CONFIG ================= */
+// TODO: "YOUR_PUBLIC_KEY" орнына EmailJS дашбордындағы (Account → General) Public Key-ді қой.
+const EMAILJS_PUBLIC_KEY = "HA_ZSM_oC7sXcWOO3";
+// TODO: "YOUR_TEMPLATE_ID" орнына EmailJS дашбордындағы (Email Templates) шаблон ID-ін қой.
+const EMAILJS_TEMPLATE_ID = "template_60y30ch";
+const EMAILJS_SERVICE_ID = "service_gsyq655";
+
+if (window.emailjs) {
+  emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
+}
+
+/* ================= GAME STATE ================= */
+let studentName = '';
+let studentClass = '';
+let selectedMode = 'muldiv'; // 'muldiv' немесе 'addsub'
+
+function selectMode(mode){
+  selectedMode = mode;
+  document.querySelectorAll('.mode-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.mode === mode);
+  });
+  const sub = document.getElementById('login-sub');
+  sub.textContent = mode === 'addsub'
+    ? 'Ракетаңды жұлдыздарға дейін жетелеу үшін қосу мен азайтуды жылдам шеш!'
+    : 'Ракетаңды жұлдыздарға дейін жетелеу үшін көбейту мен бөлуді жылдам шеш!';
+}
+
+let timeLeft = 60;
+let timerInterval = null;
+
+let score = 0;               // correct answers
+let totalAttempts = 0;       // total submitted attempts (correct + wrong tries counted per problem shown)
+let heightPx = 0;
+const STEP = 50;             // px per correct answer
+const MAX_HEIGHT_PX = 260;   // top boundary within launch-frame (visual clamp)
+
+let correctStreak = 0;
+let wrongStreak = 0;
+let difficultyLevel = 1;     // 1 easy, 2 medium, 3 hard
+let currentProblem = null;
+
+const nameInput = document.getElementById('student-name');
+const classInput = document.getElementById('student-class');
+const startBtn = document.getElementById('start-btn');
+const loginErr = document.getElementById('login-err');
+
+function validateLogin(){
+  const ok = nameInput.value.trim().length > 0 && classInput.value.trim().length > 0;
+  startBtn.disabled = !ok;
+  return ok;
+}
+nameInput.addEventListener('input', validateLogin);
+classInput.addEventListener('input', validateLogin);
+
+/* ================= PROBLEM GENERATION ================= */
+function randInt(min, max){ return Math.floor(Math.random()*(max-min+1))+min; }
+
+function generateProblem(level){
+  if(selectedMode === 'addsub'){
+    return generateAddSubProblem(level);
+  }
+  return generateMulDivProblem(level);
+}
+
+function generateMulDivProblem(level){
+  // level 1: tables 2-5, level 2: tables 6-9, level 3: two-digit numbers
+  const isDivision = Math.random() < 0.45;
+
+  if(level === 1){
+    const a = randInt(2,5);
+    const b = randInt(2,9);
+    if(isDivision){
+      const product = a*b;
+      return { text: `${product} ÷ ${a} = ?`, answer: b };
+    }
+    return { text: `${a} × ${b} = ?`, answer: a*b };
+  }
+
+  if(level === 2){
+    const a = randInt(6,9);
+    const b = randInt(2,9);
+    if(isDivision){
+      const product = a*b;
+      return { text: `${product} ÷ ${a} = ?`, answer: b };
+    }
+    return { text: `${a} × ${b} = ?`, answer: a*b };
+  }
+
+  // level 3: two-digit numbers
+  const twoDigitOptions = [
+    () => { const a = randInt(11,15); const b = randInt(2,5); return {a, b, mult:true}; },
+    () => { const a = randInt(2,5); const b = randInt(11,15); return {a, b, mult:true}; }
+  ];
+  const pick = twoDigitOptions[randInt(0,1)]();
+  if(isDivision){
+    const product = pick.a * pick.b;
+    // divide by the smaller-ish factor to keep it sane
+    const divisor = pick.a <= pick.b ? pick.a : pick.b;
+    const quotient = product / divisor;
+    return { text: `${product} ÷ ${divisor} = ?`, answer: quotient };
+  }
+  return { text: `${pick.a} × ${pick.b} = ?`, answer: pick.a * pick.b };
+}
+
+function generateAddSubProblem(level){
+  const isSubtraction = Math.random() < 0.5;
+
+  if(level === 1){
+    // 1-10 аралығы, теріс нәтиже болмайды
+    if(isSubtraction){
+      const a = randInt(2,10);
+      const b = randInt(1,a);
+      return { text: `${a} − ${b} = ?`, answer: a-b };
+    }
+    const a = randInt(1,9);
+    const b = randInt(1,10-a);
+    return { text: `${a} + ${b} = ?`, answer: a+b };
+  }
+
+  if(level === 2){
+    // 11-20 аралығы
+    if(isSubtraction){
+      const a = randInt(11,20);
+      const b = randInt(1,a-1);
+      return { text: `${a} − ${b} = ?`, answer: a-b };
+    }
+    const a = randInt(5,15);
+    const b = randInt(5,15);
+    return { text: `${a} + ${b} = ?`, answer: a+b };
+  }
+
+  // level 3: екі таңбалы сандар, ондықтан аттап қосу/азайту
+  if(isSubtraction){
+    const a = randInt(40,99);
+    const b = randInt(15,a-1);
+    return { text: `${a} − ${b} = ?`, answer: a-b };
+  }
+  const a = randInt(25,60);
+  const b = randInt(15,40);
+  return { text: `${a} + ${b} = ?`, answer: a+b };
+}
+
+function difficultyLabel(level){
+  if(level === 1) return 'Деңгей: Оңай';
+  if(level === 2) return 'Деңгей: Орташа';
+  return 'Деңгей: Қиын';
+}
+
+function nextProblem(){
+  currentProblem = generateProblem(difficultyLevel);
+  document.getElementById('problem-box').textContent = currentProblem.text;
+  document.getElementById('diff-tag').textContent = difficultyLabel(difficultyLevel);
+  const input = document.getElementById('answer-input');
+  input.value = '';
+  input.classList.remove('correct','wrong');
+  input.focus();
+}
+
+/* ================= GAME FLOW ================= */
+function startGame(){
+  if(!validateLogin()) return;
+  studentName = nameInput.value.trim();
+  studentClass = classInput.value.trim();
+
+  // reset state
+  timeLeft = 60;
+  score = 0;
+  totalAttempts = 0;
+  heightPx = 0;
+  correctStreak = 0;
+  wrongStreak = 0;
+  difficultyLevel = 1;
+
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('results-screen').classList.remove('active');
+  document.getElementById('game-screen').classList.add('active');
+
+  document.getElementById('hud-score').textContent = '0';
+  document.getElementById('hud-height').textContent = '0 м';
+  document.getElementById('hud-time').textContent = timeLeft;
+  document.getElementById('hud-time-chip').classList.remove('warn');
+  document.getElementById('rocket').style.bottom = '6px';
+  document.getElementById('streak-row').innerHTML = '&nbsp;';
+
+  nextProblem();
+
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    document.getElementById('hud-time').textContent = timeLeft;
+    if(timeLeft <= 10){
+      document.getElementById('hud-time-chip').classList.add('warn');
+    }
+    if(timeLeft <= 0){
+      endGame();
+    }
+  }, 1000);
+
+  const input = document.getElementById('answer-input');
+  input.oninput = handleAnswerInput;
+}
+
+function handleAnswerInput(e){
+  const input = e.target;
+  const raw = input.value.trim();
+  if(raw === '' || raw === '-') return;
+
+  const val = Number(raw);
+  if(Number.isNaN(val)) return;
+
+  if(val === currentProblem.answer){
+    // correct
+    totalAttempts++;
+    score++;
+    correctStreak++;
+    wrongStreak = 0;
+
+    input.classList.remove('wrong');
+    input.classList.add('correct');
+
+    updateDifficulty();
+    moveRocketUp();
+
+    document.getElementById('hud-score').textContent = score;
+    document.getElementById('streak-row').innerHTML = correctStreak >= 2
+      ? `<span class="flame-txt">🔥 ${correctStreak} қатарынан дұрыс!</span>`
+      : '&nbsp;';
+
+    setTimeout(nextProblem, 150);
+  } else if(raw.length >= String(currentProblem.answer).length && val !== currentProblem.answer){
+    // wrong guess of matching digit length -> count as a miss, but let them keep trying briefly
+    // We only count it as a full "attempt miss" once they've typed enough digits to plausibly be done
+    markWrong(input);
+  }
+}
+
+function markWrong(input){
+  totalAttempts++;
+  correctStreak = 0;
+  wrongStreak++;
+  input.classList.remove('correct');
+  input.classList.add('wrong');
+  updateDifficulty();
+  document.getElementById('streak-row').innerHTML = '&nbsp;';
+
+  setTimeout(() => {
+    input.value = '';
+    input.classList.remove('wrong');
+  }, 500);
+}
+
+function updateDifficulty(){
+  if(correctStreak > 0 && correctStreak % 3 === 0){
+    difficultyLevel = Math.min(3, difficultyLevel + 1);
+  }
+  if(wrongStreak > 0 && wrongStreak % 2 === 0){
+    difficultyLevel = Math.max(1, difficultyLevel - 1);
+  }
+}
+
+function moveRocketUp(){
+  heightPx = Math.min(MAX_HEIGHT_PX, heightPx + STEP);
+  const rocket = document.getElementById('rocket');
+  rocket.style.bottom = (6 + heightPx) + 'px';
+
+  const flame = document.getElementById('r-flame');
+  flame.classList.add('boost');
+  setTimeout(() => flame.classList.remove('boost'), 400);
+
+  const metersDisplayed = Math.round((heightPx / MAX_HEIGHT_PX) * 100);
+  document.getElementById('hud-height').textContent = metersDisplayed + ' м';
+}
+
+function endGame(){
+  clearInterval(timerInterval);
+  document.getElementById('answer-input').oninput = null;
+
+  document.getElementById('game-screen').classList.remove('active');
+  document.getElementById('results-screen').classList.add('active');
+
+  const accuracy = totalAttempts > 0 ? Math.round((score / totalAttempts) * 100) : 0;
+  const heightMeters = Math.round((heightPx / MAX_HEIGHT_PX) * 100);
+
+  document.getElementById('results-name-line').textContent = `${studentName} (${studentClass}) — жарайсың!`;
+  document.getElementById('res-correct').textContent = score;
+  document.getElementById('res-total').textContent = totalAttempts;
+  document.getElementById('res-height').textContent = heightMeters + ' м';
+  document.getElementById('res-accuracy').textContent = accuracy + '%';
+
+  const resultData = {
+    student_name: studentName,
+    student_class: studentClass,
+    correct_answers: score,
+    total_problems_attempted: totalAttempts,
+    timestamp: new Date().toISOString()
+  };
+
+  submitResultsToTeacher(resultData);
+}
+
+/* ================= TEACHER SUBMISSION (EmailJS) ================= */
+function submitResultsToTeacher(data){
+  console.log('Нәтиже мұғалімге жіберілуге дайын:', data);
+  const note = document.getElementById('sent-note');
+
+  const templateParams = {
+    student_name: data.student_name,
+    student_class: data.student_class,
+    correct_answers: data.correct_answers,
+    total_problems_attempted: data.total_problems_attempted,
+    timestamp: data.timestamp
+  };
+
+  if (!window.emailjs || EMAILJS_PUBLIC_KEY === "YOUR_PUBLIC_KEY" || EMAILJS_TEMPLATE_ID === "YOUR_TEMPLATE_ID") {
+    note.textContent = 'EmailJS баптаулары толтырылмаған — нәтиже тек консольде көрсетілді.';
+    return;
+  }
+
+  note.textContent = 'Нәтиже мұғалімге жіберілуде...';
+
+  emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, templateParams)
+    .then(() => {
+      note.textContent = 'Нәтиже мұғалімнің эмейліне сәтті жіберілді! ✅';
+    })
+    .catch((err) => {
+      console.error('EmailJS қатесі:', err);
+      note.textContent = 'Жіберу кезінде қате шықты. Консольді тексер.';
+    });
+}
+
+function resetGame(){
+  document.getElementById('results-screen').classList.remove('active');
+  document.getElementById('login-screen').style.display = 'block';
+  document.getElementById('sent-note').textContent = 'Нәтиже мұғалімге жіберілуде...';
+  nameInput.value = '';
+  classInput.value = '';
+  validateLogin();
+}
+</script>
+
+</body>
+</html>
