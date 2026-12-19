@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="kk"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Алтын жіптің құпиясы: Жылдам есептеу</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;min-height:100svh;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 42%,white 4%,#d9f8ff 48%,#82d6ff);font:700 clamp(16px,1.6vw,21px)/1.25 system-ui,Arial,sans-serif;color:#103965;text-align:center}
+[hidden]{display:none!important}.sky{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+main{width:min(94%,930px);padding:16px 0 24px}
+header{display:flex;align-items:center;justify-content:center;text-align:left;gap:2%}
+.robot{width:24%;max-width:203px;overflow:visible;animation:float 4s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-6px) rotate(3deg)}}
+.brand{font-size:.84em;color:#08609e;text-transform:uppercase;letter-spacing:.1em}
+h1,h2,p{margin:0}h1{font-size:clamp(36px,5.4vw,67px);letter-spacing:-.045em;line-height:1.05;font-weight:950;color:#113678;text-shadow:0 3px white}
+h1 small{display:block;font-size:.54em;color:#007fbe;margin:6px 0}
+p{font-weight:600;margin:10px auto 0;max-width:55ch}
+.panel{margin-top:14px;padding:clamp(16px,2.5vw,32px);border:3px solid white;background:#fffffff2;border-radius:32px;box-shadow:0 7px #b7e6fc,0 16px 36px #0767b526}
+h2{font-size:1.12em;text-align:left;display:flex;gap:10px;align-items:center;margin-bottom:12px}
+h2 i{background:#def4ff;color:#076fba;border-radius:50%;width:1.55em;line-height:1.55em;text-align:center;font-style:normal}
+.grid{display:grid;gap:clamp(7px,1vw,14px)}
+#ops{grid-template-columns:repeat(5,1fr);margin-bottom:24px}
+#levels{grid-template-columns:repeat(3,1fr)}
+button{position:relative;cursor:pointer;touch-action:manipulation;color:inherit;font:inherit;border:2px solid #cbe7f6;background:#f4fbff;border-radius:18px;padding:12px 4px;box-shadow:0 4px #cbe7f6;transition:transform .12s;user-select:none}
+button:focus-visible{outline:4px solid #824af6;outline-offset:4px}
+@media(hover:hover){button:hover{transform:translateY(-2px);filter:brightness(1.035)}}
+button:active{transform:translateY(3px)}
+#ops b{font:900 clamp(30px,4vw,49px)/1 Arial;display:block;color:#0088c9;margin-bottom:5px}
+#ops button:last-child b{font-size:clamp(16px,2vw,25px);line-height:2}
+button[aria-pressed=true]{background:linear-gradient(#138ce7,#0966c8);border-color:#0869c5;color:white;box-shadow:0 4px #064d9d}
+#ops [aria-pressed=true] b{color:white}
+[aria-pressed=true]:after{content:"✓";position:absolute;top:-7px;right:-5px;background:#ffda52;color:#173961;border:2px solid white;width:22px;line-height:22px;border-radius:50%;font-size:15px}
+#levels span{display:block;font-size:.74em;font-weight:650;margin-bottom:3px}
+#desc{font-size:.85em;color:#376081;max-width:none;margin:18px auto}
+.gold{background:linear-gradient(#ffeb89,#ffc32e);border-color:#f6ae12;box-shadow:0 5px #df8d06,0 8px 18px #ffb30044;color:#42300c;font-size:1.2em;font-weight:850;padding:15px 24px;width:min(100%,465px);border-radius:50px}
+.gold:after{content:" ➜";margin-left:10px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.track{height:14px;background:#dbeefa;border-radius:16px;margin:10px 0 16px;overflow:hidden}
+.track div{height:100%;border-radius:inherit;background:#009ae8}
+#thread{background:linear-gradient(#ffdf48,#ffad00);transition:width .25s}
+.stars{color:#cee1ed;font-size:1.7em;line-height:1.1;letter-spacing:.08em}
+.lit{color:#ffcc20;text-shadow:0 2px #ef9000,0 0 12px #ffd74c}
+#sum{font:900 clamp(46px,min(11vw,14vh),130px)/1.18 Arial;letter-spacing:-.03em;color:#103979}
+#note{height:1.65em;color:#087353;font-size:1.15em}
+#answers{grid-template-columns:1fr 1fr;margin-top:8px;gap:16px}
+#answers button{font:900 clamp(38px,min(7vw,9vh),88px)/1.15 Arial;background:var(--bg);border-color:var(--edge);box-shadow:0 5px var(--edge)}
+#answers small{position:absolute;left:6%;top:50%;transform:translateY(-50%);font:700 clamp(14px,2vw,22px)/1.6 system-ui;background:#ffffffad;border-radius:9px;width:1.6em}
+#answers .yes{background:#9df6ae;border-color:#019654;box-shadow:0 0 26px #30ee90;color:#064b29}
+#answers .no{background:#ffc4ca;border-color:#d13854;animation:shake .28s}
+@keyframes shake{25%,75%{transform:translateX(-6px)}50%{transform:translateX(6px)}}
+#end h1{font-size:2em}#end .stars{font-size:3em}
+.stats{grid-template-columns:repeat(4,1fr);margin:18px 0}
+.stats div{padding:12px 0;background:#e6f7ff;border-radius:16px;font-size:.9em}
+.stats b{display:block;font-size:2em}
+#speech{display:flex;align-items:center;justify-content:center;text-align:left;gap:4%;margin-bottom:20px}
+#speech p{margin:6px 0;font-size:.92em}#speech b{color:#0069aa}
+#back{margin-top:16px;padding:12px 26px}
+@media(max-width:650px){
+main{width:96%}.panel{padding:16px 10px;border-radius:23px}
+header{flex-wrap:wrap}.robot{width:25%}header div{width:72%}h1{font-size:6.9vw}.brand{font-size:2.9vw}header p{font-size:14px;width:95%;text-align:center}
+#ops{gap:5px}#ops button{font-size:clamp(11px,3.15vw,16px);padding:13px 0;border-radius:12px}#ops button:last-child b{font-size:3.5vw;line-height:30px}
+#levels button{font-size:clamp(13px,3.7vw,18px);padding:13px 0}
+.stats{grid-template-columns:1fr 1fr}.row{font-size:14px}#answers{gap:12px}#answers button{padding:23px 0}#answers small{left:3%}
+#note{font-size:1em}#sum{margin:22px 0}.gold{padding:14px 5px}
+}
+@media(max-height:540px) and (orientation:landscape){
+main{padding:4px 0 10px}.panel{margin:0;padding:10px 16px}.track{margin:4px 0;height:8px}
+#answers{grid-template-columns:repeat(4,1fr);gap:8px}#answers button{padding:12px 0}#sum{margin:0}#answers small{left:1%}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(min-width:800px) and (max-height:820px){
+header .robot{width:15%}h1{font-size:48px}main{padding:8px 0 16px}.panel{padding:18px 24px}#ops button{padding:8px 0}#ops b{font-size:36px}#ops button:last-child b{font-size:18px}#desc{margin:14px auto}
+}
+</style>
+<svg class="sky" viewBox="0 0 1400 900" preserveAspectRatio="none" aria-hidden="true">
+<defs>
+<path id="spark" d="M0-24Q2-2 17 0Q2 2 0 24Q-2 2-17 0Q-2-2 0-24" fill="#ffcf2b" stroke="white" stroke-width="2"/>
+<path id="cloud" d="M-50 0Q-30-55 20-40C25-130 150-125 163-51Q215-64 250-9Q316-25 350 25H-50" fill="white"/>
+</defs>
+<g opacity=".65"><use href="#cloud" transform="translate(-55 290)"/><use href="#cloud" transform="translate(1160 175) scale(.85)"/>
+<use href="#cloud" transform="translate(-20 850) scale(1.9)"/><use href="#cloud" transform="translate(1000 850) scale(1.6)"/></g>
+<path d="M-40 340C244 445 203 685 92 625S168 401 370 630S1130 638 1270 430S1045 342 1430 690" fill="none" stroke="white" stroke-width="10" id="line"/>
+<path d="M-40 340C244 445 203 685 92 625S168 401 370 630S1130 638 1270 430S1045 342 1430 690" fill="none" stroke="#ffc324" stroke-width="5"/>
+<use href="#spark" x="138" y="506"/><use href="#spark" x="1250" y="458"/><use href="#spark" x="1120" y="80"/><use href="#spark" x="202" y="112"/><use href="#spark" x="1320" y="733"/>
+</svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="metal" x2=".4" y2="1"><stop stop-color="white"/><stop offset=".65" stop-color="#ebfcff"/><stop offset="1" stop-color="#84cdfb"/></linearGradient>
+<g id="ria" stroke="#13477c" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" fill="url(#metal)">
+<path d="M99 41V17"/><circle cx="99" cy="16" r="10" fill="#ffca26"/>
+<ellipse cx="100" cy="127" rx="33" ry="39"/><path d="M86 134L100 148L114 134Q114 120 100 128Q86 120 86 134" fill="#ffc42c" stroke="#ff9c00"/>
+<ellipse cx="53" cy="134" rx="13" ry="22" transform="rotate(37 53 134)"/>
+<ellipse cx="155" cy="119" rx="13" ry="23" transform="rotate(40 155 119)"/>
+<rect x="24" y="59" width="152" height="38" rx="15" fill="#ffc42c"/>
+<rect x="34" y="31" width="132" height="85" rx="39"/>
+<rect x="47" y="48" width="106" height="56" rx="27" fill="#102f5e"/>
+<path d="M69 76Q75 62 82 76M118 76Q125 62 131 76" stroke="#57faff" fill="none" stroke-width="6"/>
+<path d="M92 84Q100 94 108 84" stroke="white" fill="none"/>
+<path d="M63 85h7M130 85h7" stroke="#ff9ca6"/>
+<path d="M12 127C-18 180 211 136 187 94" fill="none" stroke="#ffbd0b" stroke-width="5"/>
+<use href="#spark" x="183" y="88"/><use href="#spark" transform="translate(20 42) scale(.65)"/>
+</g></defs></svg>
+<main>
+<section id="menu">
+<header><svg viewBox="0 0 200 180" class="robot" role="img" aria-label="Риа роботы"><use href="#ria" transform="rotate(-8 100 90)"/></svg>
+<div><div class="brand">✦ Алтын жіптің құпиясы</div><h1><small>Ақыл әлемі:</small> Жылдам есептеу</h1></div></header>
+<p>Алтын жіпті жарық қылу үшін 1 минутта мүмкіндігінше көп есеп шығар!</p>
+<div class="panel">
+<h2><i>1</i> Амалды таңда</h2>
+<div class="grid" id="ops">
+<button><b>+</b>Қосу</button><button><b>−</b>Азайту</button><button><b>×</b>Көбейту</button><button><b>÷</b>Бөлу</button><button><b>+−×÷</b>Аралас</button></div>
+<h2><i>2</i> Деңгейді таңда</h2>
+<div class="grid" id="levels"><button><span>1-деңгей</span>Бастауыш</button><button><span>2-деңгей</span>Тапқыр</button><button><span>3-деңгей</span>Шебер</button></div>
+<p id="desc" aria-live="polite"></p>
+<button class="gold" id="start">Саяхатты бастау!</button></div></section>
+<section id="game" class="panel" hidden>
+<div class="row"><strong id="time"></strong><span id="points"></span><span id="run"></span></div>
+<div class="track"><div id="timer"></div></div>
+<div class="row"><span>Алтын жіп</span><span class="stars"></span></div>
+<div class="track"><div id="thread"></div></div>
+<div id="sum" aria-live="polite"></div><div id="note" role="status"></div>
+<div id="answers" class="grid">
+<button style="--bg:#bdeaff;--edge:#65bcf4"></button><button style="--bg:#ffe699;--edge:#f5be40"></button>
+<button style="--bg:#e4d8ff;--edge:#b39aee"></button><button style="--bg:#ffd6e6;--edge:#fca3c6"></button></div>
+</section>
+<section id="end" class="panel" hidden><h1>Нәтиже</h1><p>Ақыл жұлдызы</p><div class="stars"></div>
+<div class="grid stats"><div>Барлығы<b></b></div><div>Дұрыс<b></b></div><div>Қате<b></b></div><div>Дәлдік<b></b></div></div>
+<div id="speech"><svg class="robot" viewBox="0 0 200 180" aria-hidden="true"><use href="#ria"/></svg><div><p><b>Риа</b> <span id="reply"></span></p><p><b>Хан</b> <span id="best"></span></p><p><b>Айзере</b> <span id="tip"></span></p></div></div>
+<button id="again" class="gold">Қайта ойнау</button><br><button id="back">Мәзірге оралу</button></section>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id),buttons=[...$('answers').children];
+let op=0,level=0,good,bad,run,best,current,locked=true,deadline,frame,next,fade,bag=[];
+function select(id,n){
+ if(id==='ops')op=n;else level=n;
+ [...$(id).children].forEach((b,i)=>b.setAttribute('aria-pressed',i===n));
+ const range=['1 мен 20','1 мен 100','10 мен 100'][level]+' аралығында'+(level===2?', ондықтан аттап':'');
+ const tables=['2 және 3','2-ден 5-ке дейінгі сандар','2-ден 9-ға дейінгі сандар'][level];
+ $('desc').textContent=op<2?range:op<4?(op===2?'Көбейткіштер: ':'Бөлгіштер: ')+tables:range+' · Көбейту мен бөлу үшін '+tables;
+}
+for(const id of ['ops','levels']){
+ [...$(id).children].forEach((b,i)=>b.onclick=()=>select(id,i));select(id,0);
+}
+const rand=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+function shuffle(a){for(let i=a.length-1;i>0;i--){let j=rand(0,i);[a[i],a[j]]=[a[j],a[i]]}return a}
+function make(k,l){
+ let a,b,c;
+ if(k<2){
+ const min=l===2?10:1,max=l===0?20:100;
+ do{a=rand(min,max-min);b=rand(min,max-a)}while(l===2&&a%10+b%10<10);
+ c=a+b;if(k===1)[a,c]=[c,a];
+ }else{
+ a=rand(2,[3,5,9][l]);b=rand(1,10);c=a*b;
+ if(k===3)[a,b,c]=[c,a,b];
+ }
+ const options=[c,...shuffle([-1,1,-2,2,-3,3,-4,4].map(d=>c+d).filter(x=>x>0)).slice(0,3)];
+ return {q:a+' '+'+−×÷'[k]+' '+b+' = ?',c,options:shuffle(options)};
+}
+function show(id){for(const s of document.querySelectorAll('section'))s.hidden=s.id!==id;window.scrollTo(0,0)}
+function score(){
+ $('points').textContent=good+' ұпай';$('run').textContent='Қатарынан '+run;
+ $('thread').style.width=Math.min(good/15*100,100)+'%';
+ const stars=Math.min(3,Math.floor(good/5));
+ document.querySelectorAll('.stars').forEach(el=>{
+ el.innerHTML='<span class="lit">'+'★'.repeat(stars)+'</span>'+'★'.repeat(3-stars);
+ el.setAttribute('aria-label',stars+' жұлдыз');
+ });
+}
+function ask(){
+ if(Date.now()>=deadline)return finish();
+ if(op===4&&!bag.length)bag=shuffle([0,1,2,3]);
+ const k=op===4?bag.pop():op;
+ let item;do{item=make(k,level)}while(item.q===current?.q);
+ current=item;$('sum').textContent=item.q;
+ buttons.forEach((b,i)=>{b.className='';b.innerHTML='<small>'+(i+1)+'</small>'+item.options[i]});
+ locked=false;
+}
+function answer(i){
+ if(locked||$('game').hidden)return;
+ if(Date.now()>=deadline)return finish();
+ locked=true;clearTimeout(fade);
+ const correct=current.options.indexOf(current.c),ok=i===correct;
+ buttons[correct].className='yes';
+ if(ok){
+ good++;run++;best=Math.max(best,run);
+ $('note').textContent=({3:'Жарайсың!',5:'Алтын жіп жарқырады!',10:'Риа қуанып тұр!'})[run]||'Дұрыс! +1';
+ fade=setTimeout(()=>$('note').textContent='',950);
+ }else{
+ bad++;run=0;buttons[i].className='no';
+ $('note').textContent='Дұрыс жауап: '+current.c;
+ }
+ score();next=setTimeout(()=>{if(!ok)$('note').textContent='';ask()},ok?320:1000);
+}
+buttons.forEach((b,i)=>b.onclick=()=>answer(i));
+document.addEventListener('keydown',e=>{
+ if(!$('game').hidden&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&/^[1-4]$/.test(e.key)){
+ e.preventDefault();if(!e.repeat)answer(+e.key-1);
+ }
+});
+function tick(){
+ const left=deadline-Date.now();
+ if(left<=0)return finish();
+ $('time').textContent=Math.ceil(left/1000)+' секунд';
+ $('timer').style.width=left/600+'%';
+ $('timer').style.background=left<10000?'#f16038':'';
+ frame=requestAnimationFrame(tick);
+}
+function start(){
+ good=bad=run=best=0;bag=[];current=null;
+ $('note').textContent='';show('game');score();deadline=Date.now()+60000;ask();tick();
+}
+function finish(){
+ if($('game').hidden)return;
+ locked=true;cancelAnimationFrame(frame);clearTimeout(next);clearTimeout(fade);
+ const total=good+bad;
+ const values=[total,good,bad,(total?Math.round(good*100/total):0)+'%'];
+ document.querySelectorAll('.stats b').forEach((b,i)=>b.textContent=values[i]);
+ $('reply').textContent=good>=15?'Үш жұлдыз да жарқырады!':good?'Алтын жіпті бірге жарқыраттық!':'Келесі жолы бірге байқап көрейік!';
+ $('best').textContent=best?'Сен қатарынан '+best+' есепті дұрыс шығардың!':'Алдымен бір есепті асықпай шығарайық.';
+ $('tip').textContent=bad?'Таңдаған жауабыңды ойша тексеріп көр.':good?'Бірде-бір қате жібермедің!':'Жауабы бар батырманы басып көр!';
+ show('end');
+}
+$('start').onclick=$('again').onclick=start;
+$('back').onclick=()=>show('menu');
+</script></html>
